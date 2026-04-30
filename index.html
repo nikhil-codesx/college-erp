@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>College ERP</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,Arial,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#111827,#1e293b);
+min-height:100vh;
+color:#fff;
+padding:20px;
+}
+
+.container{
+max-width:1250px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+margin-bottom:25px;
+font-size:34px;
+color:#38bdf8;
+text-shadow:0 0 18px rgba(56,189,248,.45);
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+gap:20px;
+}
+
+.card{
+background:rgba(255,255,255,.07);
+backdrop-filter:blur(14px);
+padding:22px;
+border-radius:18px;
+box-shadow:0 12px 28px rgba(0,0,0,.35);
+animation:fade .6s ease;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+input,select,textarea,button{
+width:100%;
+padding:13px;
+margin-top:10px;
+border:none;
+outline:none;
+border-radius:12px;
+font-size:15px;
+}
+
+input,select,textarea{
+background:#e2e8f0;
+color:#111;
+}
+
+button{
+background:#38bdf8;
+color:#fff;
+font-weight:700;
+cursor:pointer;
+transition:.25s;
+}
+
+button:hover{
+transform:translateY(-2px);
+background:#0ea5e9;
+}
+
+.red{background:#ef4444;}
+.red:hover{background:#dc2626;}
+
+.green{background:#22c55e;}
+.green:hover{background:#16a34a;}
+
+.hidden{display:none;}
+
+.notice{
+padding:12px;
+background:rgba(255,255,255,.08);
+border-left:4px solid #38bdf8;
+border-radius:10px;
+margin-top:10px;
+word-break:break-word;
+}
+
+.small{
+font-size:13px;
+opacity:.8;
+margin-top:8px;
+}
+
+.badge{
+display:inline-block;
+padding:5px 12px;
+border-radius:30px;
+background:#22c55e;
+font-size:13px;
+margin-top:8px;
+}
+
+.center{text-align:center;}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+table th,table td{
+border:1px solid rgba(255,255,255,.14);
+padding:10px;
+text-align:center;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🎓 College ERP</h1>
+
+<!-- AUTH -->
+<div id="authArea" class="grid">
+
+<!-- SIGNUP -->
+<div class="card">
+<h2>🆕 Create Account</h2>
+
+<input type="text" id="regName" placeholder="Full Name">
+<input type="email" id="regMail" placeholder="Gmail Address">
+<input type="password" id="regPass" placeholder="Create Password">
+
+<select id="regRole">
+<option value="Student">Student</option>
+<option value="Teacher">Teacher</option>
+</select>
+
+<button onclick="registerUser()">Generate OTP</button>
+
+<div id="signupOtpBox" class="hidden">
+<input type="text" id="signupOtpInput" placeholder="Enter OTP">
+<button class="green" onclick="verifySignupOtp()">Verify & Create Account</button>
+</div>
+
+<p class="small">1 Gmail = 1 Account only</p>
+</div>
+
+<!-- LOGIN -->
+<div class="card">
+<h2>🔐 Login</h2>
+
+<input type="email" id="loginMail" placeholder="Gmail Address">
+<input type="password" id="loginPass" placeholder="Password">
+
+<button onclick="loginUser()">Generate OTP</button>
+
+<div id="loginOtpBox" class="hidden">
+<input type="text" id="loginOtpInput" placeholder="Enter OTP">
+<button class="green" onclick="verifyLoginOtp()">Verify & Login</button>
+</div>
+
+</div>
+
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+
+<div class="card">
+<div class="grid">
+
+<div>
+<h2 id="welcome"></h2>
+<p id="roleTxt"></p>
+<span class="badge">Online</span>
+</div>
+
+<div>
+<button onclick="showMyCredentials()">📌 My ID / Password</button>
+<button class="red" onclick="logout()">Logout</button>
+</div>
+
+</div>
+</div>
+
+<div class="grid">
+
+<!-- PROFILE -->
+<div class="card">
+<h3>👤 Profile</h3>
+<p id="pfName"></p>
+<p id="pfMail"></p>
+<p id="pfId"></p>
+</div>
+
+<!-- ATTENDANCE -->
+<div class="card">
+<h3>📅 Attendance</h3>
+<button onclick="markAttendance()">Mark Present Today</button>
+<p id="attCount" class="small"></p>
+<div id="attList"></div>
+</div>
+
+<!-- TASK -->
+<div class="card">
+<h3>📝 Personal Tasks</h3>
+<textarea id="taskInput" placeholder="Write your task"></textarea>
+<button onclick="addTask()">Add Task</button>
+<div id="taskList"></div>
+</div>
+
+<!-- RESULT -->
+<div class="card">
+<h3>📊 Result</h3>
+<div id="resultBox">No Result Yet</div>
+</div>
+
+<!-- TEACHER PANEL -->
+<div class="card hidden" id="teacherPanel">
+<h3>👨‍🏫 Teacher Panel</h3>
+<input type="text" id="stuIdMarks" placeholder="Enter Student ID">
+<input type="number" id="marksNum" placeholder="Enter Marks">
+<button onclick="saveMarks()">Save Marks</button>
+<p class="small">Use Student ID to assign result</p>
+</div>
+
+<!-- NOTICE -->
+<div class="card">
+<h3>📢 Notice Board</h3>
+<div class="notice">Tomorrow Computer Lab at 10:00 AM</div>
+<div class="notice">Submit Project before Friday</div>
+</div>
+
+<!-- USER STORAGE -->
+<div class="card">
+<h3>💾 Saved Data</h3>
+<p>Your account permanently saved in browser.</p>
+<p class="small">ID, Password, Tasks, Attendance, Marks</p>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let users = JSON.parse(localStorage.getItem("college_users")) || [];
+let currentUser = null;
+
+let tempSignupUser = null;
+let signupOTP = "";
+
+let tempLoginUser = null;
+let loginOTP = "";
+
+/* helpers */
+function saveUsers(){
+localStorage.setItem("college_users",JSON.stringify(users));
+}
+
+function generateId(role){
+let prefix = role==="Teacher" ? "TC" : "ST";
+let num = Math.floor(1000 + Math.random()*9000);
+return prefix + num;
+}
+
+function uniqueId(role){
+let id = generateId(role);
+while(users.find(u=>u.id===id)){
+id = generateId(role);
+}
+return id;
+}
+
+/* register */
+function registerUser(){
+
+let name = regName.value.trim();
+let mail = regMail.value.trim().toLowerCase();
+let pass = regPass.value.trim();
+let role = regRole.value;
+
+if(name==="" || mail==="" || pass===""){
+alert("Fill all fields");
+return;
+}
+
+if(users.find(u=>u.mail===mail)){
+alert("This Gmail already registered.");
+return;
+}
+
+tempSignupUser = {
+name:name,
+mail:mail,
+pass:pass,
+role:role,
+id:uniqueId(role),
+attendance:[],
+tasks:[],
+marks:null
+};
+
+signupOTP = Math.floor(100000 + Math.random()*900000).toString();
+
+alert("Signup OTP: " + signupOTP);
+
+signupOtpBox.classList.remove("hidden");
+}
+
+function verifySignupOtp(){
+
+if(signupOtpInput.value.trim()!==signupOTP){
+alert("Wrong OTP");
+return;
+}
+
+users.push(tempSignupUser);
+saveUsers();
+
+alert(
+"Account Created Successfully!\n\n" +
+"Your User ID: " + tempSignupUser.id +
+"\nPassword: " + tempSignupUser.pass
+);
+
+regName.value="";
+regMail.value="";
+regPass.value="";
+signupOtpInput.value="";
+signupOtpBox.classList.add("hidden");
+tempSignupUser=null;
+}
+
+/* login */
+function loginUser(){
+
+let mail = loginMail.value.trim().toLowerCase();
+let pass = loginPass.value.trim();
+
+let user = users.find(u=>u.mail===mail && u.pass===pass);
+
+if(!user){
+alert("Invalid Gmail or Password");
+return;
+}
+
+tempLoginUser = user;
+
+loginOTP = Math.floor(100000 + Math.random()*900000).toString();
+
+alert("Login OTP: " + loginOTP);
+
+loginOtpBox.classList.remove("hidden");
+}
+
+function verifyLoginOtp(){
+
+if(loginOtpInput.value.trim()!==loginOTP){
+alert("Wrong OTP");
+return;
+}
+
+currentUser = tempLoginUser;
+
+authArea.classList.add("hidden");
+dashboard.classList.remove("hidden");
+
+loadDashboard();
+}
+
+/* dashboard */
+function loadDashboard(){
+
+welcome.innerText = "Welcome " + currentUser.name;
+roleTxt.innerText = "Role: " + currentUser.role;
+
+pfName.innerText = "Name: " + currentUser.name;
+pfMail.innerText = "Gmail: " + currentUser.mail;
+pfId.innerText = "User ID: " + currentUser.id;
+
+if(currentUser.role==="Teacher"){
+teacherPanel.classList.remove("hidden");
+}else{
+teacherPanel.classList.add("hidden");
+}
+
+loadAttendance();
+loadTasks();
+loadResult();
+}
+
+function showMyCredentials(){
+alert(
+"Your Login Details:\n\n" +
+"Name: " + currentUser.name +
+"\nUser ID: " + currentUser.id +
+"\nPassword: " + currentUser.pass +
+"\nGmail: " + currentUser.mail
+);
+}
+
+function logout(){
+location.reload();
+}
+
+/* attendance */
+function markAttendance(){
+
+let today = new Date().toLocaleDateString();
+
+if(currentUser.attendance.includes(today)){
+alert("Already Marked Today");
+return;
+}
+
+currentUser.attendance.push(today);
+updateCurrentUser();
+loadAttendance();
+}
+
+function loadAttendance(){
+
+attCount.innerText = "Total Present Days: " + currentUser.attendance.length;
+
+let html = "";
+
+currentUser.attendance.forEach(d=>{
+html += `<div class="notice">${d}</div>`;
+});
+
+attList.innerHTML = html;
+}
+
+/* tasks */
+function addTask(){
+
+let task = taskInput.value.trim();
+
+if(task==="") return;
+
+currentUser.tasks.push(task);
+taskInput.value="";
+
+updateCurrentUser();
+loadTasks();
+}
+
+function loadTasks(){
+
+let html = "";
+
+currentUser.tasks.forEach((t,i)=>{
+html += `
+<div class="notice">
+${t}
+<button class="red" onclick="deleteTask(${i})" style="margin-top:8px;">Delete</button>
+</div>`;
+});
+
+taskList.innerHTML = html;
+}
+
+function deleteTask(i){
+currentUser.tasks.splice(i,1);
+updateCurrentUser();
+loadTasks();
+}
+
+/* marks */
+function saveMarks(){
+
+let id = stuIdMarks.value.trim();
+let marks = marksNum.value.trim();
+
+if(id==="" || marks===""){
+alert("Fill all fields");
+return;
+}
+
+let stu = users.find(u=>u.id===id);
+
+if(!stu){
+alert("Student ID not found");
+return;
+}
+
+stu.marks = marks;
+saveUsers();
+
+alert("Marks Saved for " + stu.name);
+}
+
+function loadResult(){
+
+if(currentUser.marks===null){
+resultBox.innerHTML = "No Result Yet";
+return;
+}
+
+let status = currentUser.marks >= 40 ? "PASS ✅" : "FAIL ❌";
+
+resultBox.innerHTML =
+"<h2>"+currentUser.marks+"%</h2><p>"+status+"</p>";
+}
+
+/* sync */
+function updateCurrentUser(){
+
+let index = users.findIndex(u=>u.id===currentUser.id);
+
+users[index] = currentUser;
+
+saveUsers();
+}
+
+</script>
+</body>
+</html>
